@@ -1,0 +1,46 @@
+{
+  "profile_name": "Default Hotel/Restaurant Requirements",
+  "entity_name": "YOUR HOTEL/RESTAURANT NAME LLC",
+  "entity_address": "123 Main Street, City, ST 12345",
+
+  "coverage_requirements": [
+    {
+      "coverage_type": "general_liability",
+      "required": true,
+      "per_occurrence_min": 1000000,
+      "aggregate_min": 2000000
+    },
+    {
+      "coverage_type": "auto_liability",
+      "required": true,
+      "combined_single_limit_min": 1000000
+    },
+    {
+      "coverage_type": "workers_compensation",
+      "required": true,
+      "each_accident_min": 500000,
+      "disease_policy_min": 500000,
+      "disease_each_employee_min": 500000
+    },
+    {
+      "coverage_type": "umbrella_excess",
+      "required": true,
+      "per_occurrence_min": 5000000,
+      "aggregate_min": 5000000
+    },
+    {
+      "coverage_type": "professional_eo",
+      "required": false,
+      "per_occurrence_min": 1000000,
+      "aggregate_min": 1000000
+    }
+  ],
+
+  "require_additional_insured": true,
+  "require_primary_noncontributory": true,
+  "require_waiver_subrogation": true,
+
+  "check_policy_dates": true,
+  "min_carrier_rating": "A-",
+  "certificate_holder_must_include": "YOUR HOTEL/RESTAURANT NAME LLC"
+}
