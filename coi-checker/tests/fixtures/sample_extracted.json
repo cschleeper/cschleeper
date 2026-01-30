@@ -1,0 +1,192 @@
+{
+  "compliant_vendor": {
+    "named_insured": "ABC Catering Services LLC",
+    "producer_name": "Insurance Brokers Inc",
+    "producer_phone": "(555) 123-4567",
+    "producer_email": "agent@insurancebrokers.com",
+    "coverages": [
+      {
+        "coverage_type": "general_liability",
+        "policy_number": "GL-12345678",
+        "carrier": "Great Insurance Co",
+        "effective_date": "2025-01-01",
+        "expiration_date": "2026-01-01",
+        "per_occurrence_limit": 1000000,
+        "aggregate_limit": 2000000,
+        "confidence": "high"
+      },
+      {
+        "coverage_type": "auto_liability",
+        "policy_number": "AUTO-87654321",
+        "carrier": "Great Insurance Co",
+        "effective_date": "2025-01-01",
+        "expiration_date": "2026-01-01",
+        "combined_single_limit": 1000000,
+        "confidence": "high"
+      },
+      {
+        "coverage_type": "workers_compensation",
+        "policy_number": "WC-11223344",
+        "carrier": "Workers Insurance Co",
+        "effective_date": "2025-01-01",
+        "expiration_date": "2026-01-01",
+        "each_accident_limit": 500000,
+        "disease_policy_limit": 500000,
+        "disease_each_employee": 500000,
+        "confidence": "high"
+      },
+      {
+        "coverage_type": "umbrella_excess",
+        "policy_number": "UMB-99887766",
+        "carrier": "Great Insurance Co",
+        "effective_date": "2025-01-01",
+        "expiration_date": "2026-01-01",
+        "per_occurrence_limit": 5000000,
+        "aggregate_limit": 5000000,
+        "confidence": "high"
+      }
+    ],
+    "endorsements": [
+      {
+        "endorsement_type": "additional_insured",
+        "found": true,
+        "source_text": "additional insured",
+        "confidence": "medium"
+      },
+      {
+        "endorsement_type": "primary_noncontributory",
+        "found": true,
+        "source_text": "primary and noncontributory",
+        "confidence": "medium"
+      },
+      {
+        "endorsement_type": "waiver_subrogation",
+        "found": true,
+        "source_text": "waiver of subrogation",
+        "confidence": "medium"
+      }
+    ],
+    "description_of_operations": "ABC Catering Services LLC is included as additional insured. Coverage is primary and noncontributory. Waiver of subrogation applies.",
+    "certificate_holder": "Your Hotel LLC\n123 Main Street\nCity, ST 12345",
+    "certificate_number": "CERT-001",
+    "extraction_method": "text"
+  },
+
+  "insufficient_limits": {
+    "named_insured": "Budget Vendors Inc",
+    "producer_name": "Cheap Insurance Agency",
+    "coverages": [
+      {
+        "coverage_type": "general_liability",
+        "effective_date": "2025-01-01",
+        "expiration_date": "2026-01-01",
+        "per_occurrence_limit": 500000,
+        "aggregate_limit": 1000000,
+        "confidence": "high"
+      },
+      {
+        "coverage_type": "auto_liability",
+        "effective_date": "2025-01-01",
+        "expiration_date": "2026-01-01",
+        "combined_single_limit": 500000,
+        "confidence": "high"
+      }
+    ],
+    "endorsements": [
+      {
+        "endorsement_type": "additional_insured",
+        "found": false,
+        "confidence": "low"
+      },
+      {
+        "endorsement_type": "primary_noncontributory",
+        "found": false,
+        "confidence": "low"
+      },
+      {
+        "endorsement_type": "waiver_subrogation",
+        "found": false,
+        "confidence": "low"
+      }
+    ],
+    "extraction_method": "text"
+  },
+
+  "expired_policy": {
+    "named_insured": "Expired Services Corp",
+    "coverages": [
+      {
+        "coverage_type": "general_liability",
+        "effective_date": "2023-01-01",
+        "expiration_date": "2024-01-01",
+        "per_occurrence_limit": 1000000,
+        "aggregate_limit": 2000000,
+        "confidence": "high"
+      }
+    ],
+    "endorsements": [
+      {
+        "endorsement_type": "additional_insured",
+        "found": true,
+        "source_text": "additional insured",
+        "confidence": "medium"
+      }
+    ],
+    "extraction_method": "text"
+  },
+
+  "missing_coverages": {
+    "named_insured": "Partial Coverage LLC",
+    "coverages": [
+      {
+        "coverage_type": "general_liability",
+        "effective_date": "2025-01-01",
+        "expiration_date": "2026-01-01",
+        "per_occurrence_limit": 1000000,
+        "aggregate_limit": 2000000,
+        "confidence": "high"
+      }
+    ],
+    "endorsements": [
+      {
+        "endorsement_type": "additional_insured",
+        "found": true,
+        "source_text": "CG 20 10",
+        "confidence": "high"
+      },
+      {
+        "endorsement_type": "primary_noncontributory",
+        "found": true,
+        "source_text": "primary and noncontributory",
+        "confidence": "medium"
+      },
+      {
+        "endorsement_type": "waiver_subrogation",
+        "found": true,
+        "source_text": "waiver of subrogation",
+        "confidence": "medium"
+      }
+    ],
+    "extraction_method": "text"
+  },
+
+  "partial_extraction": {
+    "named_insured": "Unclear Vendor Name",
+    "coverages": [
+      {
+        "coverage_type": "general_liability",
+        "per_occurrence_limit": 1000000,
+        "confidence": "medium"
+      }
+    ],
+    "endorsements": [
+      {
+        "endorsement_type": "additional_insured",
+        "found": true,
+        "source_text": "add'l ins",
+        "confidence": "low"
+      }
+    ],
+    "extraction_method": "ocr"
+  }
+}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Upload COI - COI Compliance Checker{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Introduction -->
+    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <h1 class="text-2xl font-bold text-gray-900 mb-2">Check Vendor COI Compliance</h1>
+        <p class="text-gray-600">
+            Upload a Certificate of Insurance (COI) PDF to automatically check it against your
+            requirements profile. The tool will extract coverage information and identify any
+            compliance issues.
+        </p>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="bg-white rounded-lg shadow-sm p-6">
+        <form action="/check" method="post" enctype="multipart/form-data" id="upload-form">
+            <!-- Profile Selection -->
+            <div class="mb-6">
+                <label for="profile" class="block text-sm font-medium text-gray-700 mb-2">
+                    Requirements Profile
+                </label>
+                <select name="profile" id="profile"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    {% for p in profiles %}
+                    <option value="{{ p }}" {% if p == 'default' %}selected{% endif %}>
+                        {{ p|title }} Profile
+                    </option>
+                    {% endfor %}
+                </select>
+                <p class="mt-1 text-xs text-gray-500">
+                    Edit config/default_profile.json to customize requirements
+                </p>
+            </div>
+
+            <!-- File Upload -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    COI PDF File
+                </label>
+                <div id="drop-zone"
+                    class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-500 transition-colors cursor-pointer">
+                    <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                        <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <p class="mt-2 text-sm text-gray-600">
+                        <span class="font-medium text-blue-600">Click to upload</span>
+                        or drag and drop
+                    </p>
+                    <p class="mt-1 text-xs text-gray-500">PDF files only</p>
+                    <input type="file" name="file" id="file-input" accept=".pdf" class="hidden" required>
+                </div>
+                <p id="file-name" class="mt-2 text-sm text-gray-600 hidden"></p>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submit-btn"
+                class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors">
+                <span id="btn-text">Check Compliance</span>
+                <span id="btn-loading" class="hidden">
+                    <svg class="animate-spin inline-block w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Processing...
+                </span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Info Box -->
+    <div class="mt-6 bg-blue-50 rounded-lg p-4">
+        <h3 class="text-sm font-medium text-blue-800 mb-2">What gets checked:</h3>
+        <ul class="text-sm text-blue-700 space-y-1">
+            <li>General Liability, Auto, Workers Comp, and Umbrella coverage limits</li>
+            <li>Additional Insured, Primary & Noncontributory, and Waiver of Subrogation endorsements</li>
+            <li>Policy effective and expiration dates</li>
+            <li>Certificate holder information</li>
+        </ul>
+    </div>
+
+    <!-- Privacy Note -->
+    <div class="mt-4 text-center text-xs text-gray-500">
+        PDFs are processed in memory and are not stored after processing.
+    </div>
+</div>
+
+<script>
+    // File upload handling
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const fileName = document.getElementById('file-name');
+    const form = document.getElementById('upload-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const btnText = document.getElementById('btn-text');
+    const btnLoading = document.getElementById('btn-loading');
+
+    // Click to upload
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    // Drag and drop
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-blue-500', 'bg-blue-50');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-blue-500', 'bg-blue-50');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-blue-500', 'bg-blue-50');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            updateFileName();
+        }
+    });
+
+    // File selection change
+    fileInput.addEventListener('change', updateFileName);
+
+    function updateFileName() {
+        if (fileInput.files.length) {
+            fileName.textContent = 'Selected: ' + fileInput.files[0].name;
+            fileName.classList.remove('hidden');
+            dropZone.classList.add('border-green-500');
+        }
+    }
+
+    // Form submission
+    form.addEventListener('submit', () => {
+        submitBtn.disabled = true;
+        btnText.classList.add('hidden');
+        btnLoading.classList.remove('hidden');
+    });
+</script>
+{% endblock %}

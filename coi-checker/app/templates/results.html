@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}Results - COI Compliance Checker{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <!-- Back Link -->
+    <a href="/" class="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4">
+        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        Check Another COI
+    </a>
+
+    <!-- Verdict Banner -->
+    <div class="rounded-lg shadow-sm p-6 mb-6 {% if result.verdict.value == 'green' %}bg-green-50 border-2 border-green-500{% elif result.verdict.value == 'yellow' %}bg-yellow-50 border-2 border-yellow-500{% else %}bg-red-50 border-2 border-red-500{% endif %}">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold {% if result.verdict.value == 'green' %}verdict-green{% elif result.verdict.value == 'yellow' %}verdict-yellow{% else %}verdict-red{% endif %}">
+                    {% if result.verdict.value == 'green' %}
+                        PASS - Compliant
+                    {% elif result.verdict.value == 'yellow' %}
+                        REVIEW - Minor Issues
+                    {% else %}
+                        FAIL - Non-Compliant
+                    {% endif %}
+                </h1>
+                <p class="text-gray-600 mt-1">{{ result.summary }}</p>
+            </div>
+            <div class="text-6xl">
+                {% if result.verdict.value == 'green' %}
+                    <span class="verdict-green">&#10004;</span>
+                {% elif result.verdict.value == 'yellow' %}
+                    <span class="verdict-yellow">&#9888;</span>
+                {% else %}
+                    <span class="verdict-red">&#10006;</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex gap-4 mb-6">
+        <a href="/download/{{ result_id }}"
+            class="flex-1 bg-blue-600 text-white py-3 px-4 rounded-lg font-medium text-center hover:bg-blue-700 transition-colors">
+            <svg class="inline-block w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            Download Report PDF
+        </a>
+        {% if result.fix_email %}
+        <button onclick="copyEmail()" id="copy-btn"
+            class="flex-1 bg-gray-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-gray-700 transition-colors">
+            <svg class="inline-block w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+            </svg>
+            <span id="copy-text">Copy Fix Email</span>
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Issues Section -->
+    {% if result.issues %}
+    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">Compliance Issues</h2>
+
+        {% set red_issues = result.issues | selectattr('severity.value', 'equalto', 'red') | list %}
+        {% set yellow_issues = result.issues | selectattr('severity.value', 'equalto', 'yellow') | list %}
+
+        {% if red_issues %}
+        <div class="mb-4">
+            <h3 class="text-sm font-semibold text-red-700 uppercase tracking-wide mb-2">Critical Issues ({{ red_issues|length }})</h3>
+            <ul class="space-y-2">
+                {% for issue in red_issues %}
+                <li class="bg-red-50 border-l-4 border-red-500 p-3 rounded">
+                    <p class="font-medium text-red-800">{{ issue.message }}</p>
+                    {% if issue.details %}
+                    <p class="text-sm text-red-600 mt-1">{{ issue.details }}</p>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if yellow_issues %}
+        <div>
+            <h3 class="text-sm font-semibold text-yellow-700 uppercase tracking-wide mb-2">Warnings ({{ yellow_issues|length }})</h3>
+            <ul class="space-y-2">
+                {% for issue in yellow_issues %}
+                <li class="bg-yellow-50 border-l-4 border-yellow-500 p-3 rounded">
+                    <p class="font-medium text-yellow-800">{{ issue.message }}</p>
+                    {% if issue.details %}
+                    <p class="text-sm text-yellow-600 mt-1">{{ issue.details }}</p>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Extracted Data Section (Collapsible) -->
+    <details class="bg-white rounded-lg shadow-sm mb-6">
+        <summary class="px-6 py-4 cursor-pointer font-bold text-gray-900 hover:bg-gray-50 rounded-lg">
+            Extracted Data
+            <span class="text-sm font-normal text-gray-500 ml-2">(click to expand)</span>
+        </summary>
+        <div class="px-6 pb-6 border-t">
+            <!-- Vendor Info -->
+            <div class="mt-4">
+                <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2">Vendor Information</h3>
+                <dl class="grid grid-cols-2 gap-2 text-sm">
+                    <dt class="text-gray-500">Named Insured:</dt>
+                    <dd class="font-medium">{{ result.extracted_data.named_insured or 'Not extracted' }}</dd>
+                    <dt class="text-gray-500">Producer:</dt>
+                    <dd class="font-medium">{{ result.extracted_data.producer_name or 'Not extracted' }}</dd>
+                    <dt class="text-gray-500">Producer Phone:</dt>
+                    <dd class="font-medium">{{ result.extracted_data.producer_phone or 'Not extracted' }}</dd>
+                    <dt class="text-gray-500">Producer Email:</dt>
+                    <dd class="font-medium">{{ result.extracted_data.producer_email or 'Not extracted' }}</dd>
+                    <dt class="text-gray-500">Certificate #:</dt>
+                    <dd class="font-medium">{{ result.extracted_data.certificate_number or 'Not extracted' }}</dd>
+                    <dt class="text-gray-500">Extraction Method:</dt>
+                    <dd class="font-medium">{{ result.extracted_data.extraction_method|upper }}</dd>
+                </dl>
+            </div>
+
+            <!-- Coverages -->
+            {% if result.extracted_data.coverages %}
+            <div class="mt-6">
+                <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2">Coverages Found</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="px-3 py-2 text-left">Coverage</th>
+                                <th class="px-3 py-2 text-left">Limits</th>
+                                <th class="px-3 py-2 text-left">Dates</th>
+                                <th class="px-3 py-2 text-left">Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cov in result.extracted_data.coverages %}
+                            <tr class="border-b">
+                                <td class="px-3 py-2 font-medium">
+                                    {% if cov.coverage_type.value == 'general_liability' %}General Liability
+                                    {% elif cov.coverage_type.value == 'auto_liability' %}Auto Liability
+                                    {% elif cov.coverage_type.value == 'workers_compensation' %}Workers Comp
+                                    {% elif cov.coverage_type.value == 'umbrella_excess' %}Umbrella/Excess
+                                    {% elif cov.coverage_type.value == 'professional_eo' %}Professional/E&O
+                                    {% else %}{{ cov.coverage_type.value }}
+                                    {% endif %}
+                                </td>
+                                <td class="px-3 py-2">
+                                    {% if cov.per_occurrence_limit %}Per Occ: ${{ "{:,}".format(cov.per_occurrence_limit) }}<br>{% endif %}
+                                    {% if cov.aggregate_limit %}Agg: ${{ "{:,}".format(cov.aggregate_limit) }}<br>{% endif %}
+                                    {% if cov.combined_single_limit %}CSL: ${{ "{:,}".format(cov.combined_single_limit) }}<br>{% endif %}
+                                    {% if cov.each_accident_limit %}Each Acc: ${{ "{:,}".format(cov.each_accident_limit) }}<br>{% endif %}
+                                    {% if cov.disease_policy_limit %}Disease: ${{ "{:,}".format(cov.disease_policy_limit) }}{% endif %}
+                                </td>
+                                <td class="px-3 py-2">
+                                    {% if cov.effective_date %}{{ cov.effective_date.strftime('%m/%d/%Y') }}{% endif %}
+                                    {% if cov.effective_date and cov.expiration_date %} - {% endif %}
+                                    {% if cov.expiration_date %}{{ cov.expiration_date.strftime('%m/%d/%Y') }}{% endif %}
+                                </td>
+                                <td class="px-3 py-2">
+                                    <span class="px-2 py-1 rounded text-xs {% if cov.confidence.value == 'high' %}bg-green-100 text-green-800{% elif cov.confidence.value == 'medium' %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                        {{ cov.confidence.value|upper }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Endorsements -->
+            {% if result.extracted_data.endorsements %}
+            <div class="mt-6">
+                <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2">Endorsements Indicated</h3>
+                <ul class="space-y-2">
+                    {% for endo in result.extracted_data.endorsements %}
+                    <li class="flex items-center">
+                        {% if endo.found %}
+                        <span class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mr-2">
+                            <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                        </span>
+                        {% else %}
+                        <span class="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center mr-2">
+                            <svg class="w-4 h-4 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                            </svg>
+                        </span>
+                        {% endif %}
+                        <span class="font-medium">
+                            {% if endo.endorsement_type.value == 'additional_insured' %}Additional Insured
+                            {% elif endo.endorsement_type.value == 'primary_noncontributory' %}Primary & Noncontributory
+                            {% elif endo.endorsement_type.value == 'waiver_subrogation' %}Waiver of Subrogation
+                            {% else %}{{ endo.endorsement_type.value }}
+                            {% endif %}
+                        </span>
+                        {% if endo.found and endo.source_text %}
+                        <span class="text-gray-500 text-sm ml-2">(found: "{{ endo.source_text }}")</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Certificate Holder -->
+            {% if result.extracted_data.certificate_holder %}
+            <div class="mt-6">
+                <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2">Certificate Holder</h3>
+                <p class="text-sm bg-gray-50 p-3 rounded">{{ result.extracted_data.certificate_holder }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Description of Operations -->
+            {% if result.extracted_data.description_of_operations %}
+            <div class="mt-6">
+                <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2">Description of Operations</h3>
+                <p class="text-sm bg-gray-50 p-3 rounded whitespace-pre-wrap">{{ result.extracted_data.description_of_operations[:500] }}{% if result.extracted_data.description_of_operations|length > 500 %}...{% endif %}</p>
+            </div>
+            {% endif %}
+        </div>
+    </details>
+
+    <!-- Fix Email Section -->
+    {% if result.fix_email %}
+    <details class="bg-white rounded-lg shadow-sm mb-6">
+        <summary class="px-6 py-4 cursor-pointer font-bold text-gray-900 hover:bg-gray-50 rounded-lg">
+            Fix Request Email
+            <span class="text-sm font-normal text-gray-500 ml-2">(click to view/copy)</span>
+        </summary>
+        <div class="px-6 pb-6 border-t">
+            <pre id="email-content" class="mt-4 text-sm bg-gray-50 p-4 rounded whitespace-pre-wrap overflow-x-auto">{{ result.fix_email }}</pre>
+        </div>
+    </details>
+    {% endif %}
+
+    <!-- Requirements Profile Info -->
+    <div class="text-sm text-gray-500 text-center mt-4">
+        Checked against: {{ result.requirements_profile.profile_name }} |
+        Entity: {{ result.requirements_profile.entity_name }}
+    </div>
+</div>
+
+{% if result.fix_email %}
+<script>
+    function copyEmail() {
+        const emailContent = document.getElementById('email-content').textContent;
+        navigator.clipboard.writeText(emailContent).then(() => {
+            const copyText = document.getElementById('copy-text');
+            const originalText = copyText.textContent;
+            copyText.textContent = 'Copied!';
+            setTimeout(() => {
+                copyText.textContent = originalText;
+            }, 2000);
+        });
+    }
+</script>
+{% endif %}
+{% endblock %}

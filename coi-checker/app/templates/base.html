@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}COI Compliance Checker{% endblock %}</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- HTMX for interactivity -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        /* Custom styles for verdict colors */
+        .verdict-green { color: #059669; }
+        .verdict-yellow { color: #D97706; }
+        .verdict-red { color: #DC2626; }
+        .bg-verdict-green { background-color: #059669; }
+        .bg-verdict-yellow { background-color: #D97706; }
+        .bg-verdict-red { background-color: #DC2626; }
+        .border-verdict-green { border-color: #059669; }
+        .border-verdict-yellow { border-color: #D97706; }
+        .border-verdict-red { border-color: #DC2626; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <a href="/" class="flex items-center space-x-2">
+                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                    <span class="text-xl font-semibold text-gray-900">COI Compliance Checker</span>
+                </a>
+                <span class="text-sm text-gray-500">v1.0 MVP</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-6 text-center text-gray-500 text-sm">
+        <p>COI Compliance Checker MVP</p>
+        <p class="mt-1 text-xs">Upload a COI PDF to check vendor insurance compliance</p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
